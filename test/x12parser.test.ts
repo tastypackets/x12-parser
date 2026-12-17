@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 import { X12parser } from '@/index.js';
 import { createReadStream } from 'node:fs';
+import { Readable } from 'node:stream';
 import { EventEmitter } from 'node:events';
 import { finished } from './test-files/835/profee-done.js';
 
@@ -73,6 +74,9 @@ describe('X12parser', () => {
   describe('processChunk()', () => {
     it('Should not error if no items remain in segment array', () => {
       const myParser = new X12parser();
+      myParser.processChunk(
+        'ISA*00*          *00*          *ZZ*EMEDNYBAT      *ZZ*ETIN           *100101*1000*^*00501*006000600*0*T*:~'
+      );
       vi.spyOn(myParser, 'splitSegments').mockImplementationOnce(() => []);
 
       expect(() => myParser.processChunk('')).not.toThrow();
@@ -152,6 +156,42 @@ describe('X12parser', () => {
 
   // Tests added for patches / bug fixes
   describe('Patch tests', () => {
+    it('Should wait for 106 chars before detecting delimiters and ignore trailing newline', async () => {
+      const edi =
+        'ISA*00*          *00*          *ZZ*SENDER         *ZZ*RECEIVER       *210101*1253*^*00501*000000001*0*P*:~' +
+        'GS*HP*S*R*20210101*1253*1*X*005010X221A1~ST*835*0001~SE*2*0001~GE*1*1~IEA*1*000000001~\n';
+      const buffer = Buffer.from(edi);
+      const chunks: Buffer[] = [];
+      for (let i = 0; i < buffer.length; i += 64) {
+        chunks.push(buffer.subarray(i, i + 64));
+      }
+
+      const results = [];
+      for await (const data of Readable.from(chunks).pipe(new X12parser())) {
+        results.push(data);
+      }
+
+      expect(results.map((segment) => segment.name)).toStrictEqual([
+        'ISA',
+        'GS',
+        'ST',
+        'SE',
+        'GE',
+        'IEA',
+      ]);
+    });
+
+    it('Should not emit segments when input is shorter than an ISA', async () => {
+      const results = [];
+      for await (const data of Readable.from([Buffer.from('ISA*00*')]).pipe(
+        new X12parser()
+      )) {
+        results.push(data);
+      }
+
+      expect(results).toStrictEqual([]);
+    });
+
     // Use 'it' (or 'test') and declare the function as `async`.
     // The test runner will automatically wait for the promise to resolve.
     it('Should parse correctly when segment aligns with chunk size', async () => {

@@ -34,8 +34,12 @@ export class X12parser extends Transform {
    */
   _flush(cb: () => void): void {
     // Send whatever is left over into generator
-    const data = this.splitSegments(this.#leftOver);
-    this.generateSegments(data);
+    if (!this.#firstLine) {
+      const data = this.splitSegments(this.#leftOver).filter(
+        (segment) => segment.trim() !== ''
+      );
+      this.generateSegments(data);
+    }
     cb();
   }
 
@@ -119,6 +123,11 @@ export class X12parser extends Transform {
 
     // If this is first line in the file try to set delimiters
     if (this.#firstLine) {
+      // ISA is 106 characters; wait for enough data to detect delimiters
+      if (data.length < 106) {
+        this.#leftOver = data;
+        return;
+      }
       this.#delimiters = X12parser.detectDelimiters(data);
       this.#firstLine = false;
     }
