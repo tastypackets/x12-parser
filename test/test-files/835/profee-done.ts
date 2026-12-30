@@ -1,4 +1,4 @@
-import type { FormattedSegment, GroupOrSegment, GroupShape } from 'types.js';
+import type { FormattedSegment, GroupOrSegment, GroupShape } from '@/types.ts';
 
 export const finished: FormattedSegment[] = [
   {

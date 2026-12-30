@@ -6,9 +6,8 @@ export default defineConfig({
     globals: true,
     coverage: {
       provider: 'v8',
-      all: true,
-      exclude: ['docs', 'test', 'vitest.config.ts', 'dist', 'lib/types.ts'],
-      extension: ['.ts'],
+      include: ['lib/**/*.ts'],
+      exclude: ['lib/types.ts'],
       clean: true,
       thresholds: {
         lines: 100,

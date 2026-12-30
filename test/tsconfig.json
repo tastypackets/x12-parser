@@ -1,5 +1,9 @@
 {
   "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "rewriteRelativeImportExtensions": false,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@/*": ["../lib/*"]
     }

@@ -1,8 +1,8 @@
 import { Transform } from 'node:stream';
 
-import { Schema } from './Schema.js';
-import { Group } from './Group.js';
-import type { FormattedSegment } from './types.js';
+import { Schema } from './Schema.ts';
+import { Group } from './Group.ts';
+import type { FormattedSegment } from './types.ts';
 
 export class X12grouper extends Transform {
   #schemas: Schema[];

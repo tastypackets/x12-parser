@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { X12parser } from '@/index.js';
+import { X12parser } from '@/index.ts';
 import { createReadStream } from 'node:fs';
 import { EventEmitter } from 'node:events';
-import { finished } from './test-files/835/profee-done.js';
+import { finished } from './test-files/835/profee-done.ts';
 
 describe('X12parser', () => {
   describe('#constructor()', () => {

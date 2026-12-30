@@ -7,7 +7,6 @@ An X12 parser built using the NodeJS stream API, which can handle very large fil
 - 🧪 100% code coverage
 - 📁 Supports large multi-gigabyte files
 - 🏞️ Native NodeJS streams, easily stream into DB, cloud storage, or anything that accepts a pipe.
-- 🙌 Exports CJS & ESM to ease upgrades to ESM
 
 ## Why are streams important?
 

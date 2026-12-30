@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { Group } from '@/Group.js';
-import type { FormattedSegment, GroupData, GroupShape } from '@/types.js';
+import { Group } from '@/Group.ts';
+import type { FormattedSegment, GroupData, GroupShape } from '@/types.ts';
 import {
   groupedByISAschema,
   finished,
   groupedByISA,
-} from './test-files/835/profee-done.js';
+} from './test-files/835/profee-done.ts';
 
 describe('Group', () => {
   const clp: FormattedSegment = {
