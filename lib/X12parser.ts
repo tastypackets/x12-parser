@@ -32,9 +32,22 @@ export class X12parser extends Transform {
    * Do not directly use, this is called by readable stream methods when stream has finished
    * @param cb Execute cb when done flushing
    */
-  _flush(cb: () => void): void {
+  _flush(cb: (error?: Error | null) => void): void {
+    if (this.#firstLine) {
+      if (this.#leftOver.trim() !== '') {
+        cb(
+          new Error('Input ended before a complete 106-character ISA segment')
+        );
+        return;
+      }
+      cb();
+      return;
+    }
+
     // Send whatever is left over into generator
-    const data = this.splitSegments(this.#leftOver);
+    const data = this.splitSegments(this.#leftOver).filter(
+      (segment) => segment.trim() !== ''
+    );
     this.generateSegments(data);
     cb();
   }
@@ -119,6 +132,11 @@ export class X12parser extends Transform {
 
     // If this is first line in the file try to set delimiters
     if (this.#firstLine) {
+      // ISA is 106 characters; wait for enough data to detect delimiters
+      if (data.length < 106) {
+        this.#leftOver = data;
+        return;
+      }
       this.#delimiters = X12parser.detectDelimiters(data);
       this.#firstLine = false;
     }
