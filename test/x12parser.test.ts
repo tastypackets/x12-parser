@@ -181,9 +181,21 @@ describe('X12parser', () => {
       ]);
     });
 
-    it('Should not emit segments when input is shorter than an ISA', async () => {
+    it('Should error when input ends before a full ISA', async () => {
+      const consume = async () => {
+        for await (const _ of Readable.from([Buffer.from('ISA*00*')]).pipe(
+          new X12parser()
+        )) {
+          // drain
+        }
+      };
+
+      await expect(consume()).rejects.toThrow('complete 106-character ISA');
+    });
+
+    it('Should emit nothing for empty input', async () => {
       const results = [];
-      for await (const data of Readable.from([Buffer.from('ISA*00*')]).pipe(
+      for await (const data of Readable.from([Buffer.from('')]).pipe(
         new X12parser()
       )) {
         results.push(data);

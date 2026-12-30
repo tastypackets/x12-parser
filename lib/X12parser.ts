@@ -32,14 +32,23 @@ export class X12parser extends Transform {
    * Do not directly use, this is called by readable stream methods when stream has finished
    * @param cb Execute cb when done flushing
    */
-  _flush(cb: () => void): void {
-    // Send whatever is left over into generator
-    if (!this.#firstLine) {
-      const data = this.splitSegments(this.#leftOver).filter(
-        (segment) => segment.trim() !== ''
-      );
-      this.generateSegments(data);
+  _flush(cb: (error?: Error | null) => void): void {
+    if (this.#firstLine) {
+      if (this.#leftOver.trim() !== '') {
+        cb(
+          new Error('Input ended before a complete 106-character ISA segment')
+        );
+        return;
+      }
+      cb();
+      return;
     }
+
+    // Send whatever is left over into generator
+    const data = this.splitSegments(this.#leftOver).filter(
+      (segment) => segment.trim() !== ''
+    );
+    this.generateSegments(data);
     cb();
   }
 
