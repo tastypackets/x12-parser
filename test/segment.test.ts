@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { Segment } from '@/Segment.js';
+import { Segment } from '@/Segment.ts';
 
 describe('Segment', () => {
   const delimiters = {

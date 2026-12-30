@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
 
-import { X12grouper, Schema } from '@/index.js';
-import { finished } from './test-files/835/profee-done.js';
-import { Group } from '@/Group.js';
+import { X12grouper, Schema } from '@/index.ts';
+import { finished } from './test-files/835/profee-done.ts';
+import { Group } from '@/Group.ts';
 
 const schema = {
   start: 'CLP', // What segment starts the group
@@ -61,6 +61,17 @@ describe('X12grouper', () => {
       myGrouper._flush(() => {});
       expect(myGrouper.activeGroup).not.toBeInstanceOf(Group);
       expect(groupDoneSpy).toBeCalled();
+    });
+
+    it('Should not end a group during flush when no group is active', () => {
+      const myGrouper = new X12grouper(testSchema);
+      const groupDoneSpy = vi.spyOn(myGrouper, 'groupDone');
+      const cb = vi.fn();
+
+      expect(myGrouper.activeGroup).toBeNull();
+      myGrouper._flush(cb);
+      expect(groupDoneSpy).not.toBeCalled();
+      expect(cb).toBeCalledTimes(1);
     });
   });
 

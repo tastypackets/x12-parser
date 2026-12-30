@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { GroupShape, Schema } from '@/index.js';
+import { GroupShape, Schema } from '@/index.ts';
 
 const schema = {
   start: 'CLP', // What segment starts the group

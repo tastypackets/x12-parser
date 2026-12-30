@@ -20,10 +20,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 'lts/*'
+          node-version: '24.x'
       - run: npm ci
       - run: npm run lint
       - run: npm run check:types
@@ -34,12 +34,12 @@ jobs:
     strategy:
       matrix:
         # Target currently supported LTS branches
-        node-version: [18.x, 20.x, 22.x]
+        node-version: [24.x, 26.x]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
